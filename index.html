@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZIPLINE - SSEMMANDA ISAAC</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0
+  }
+
+  .app {
+    background: #0f0f0f;
+    font-family: system-ui, sans-serif;
+    color: #fff;
+    width: 100%;
+    min-height: 700px;
+    overflow-x: hidden
+  }
+
+  .screen {
+    display: none;
+    opacity: 0;
+    transition: opacity .5s ease
+  }
+
+  .screen.active {
+    display: block;
+    opacity: 1
+  }
+
+  /* ── AUTH ── */
+  .auth-page {
+    width: 100%;
+    min-height: 700px;
+    background: #0f0f0f;
+    overflow: hidden;
+    position: relative
+  }
+
+  .hero-strips {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px;
+    opacity: .5
+  }
+
+  .strip {
+    display: flex;
+    gap: 5px;
+    animation: scroll1 28s linear infinite
+  }
+
+  .strip2 {
+    animation-direction: reverse;
+    animation-duration: 35s
+  }
+
+  .strip3 {
+    animation-duration: 22s
+  }
+
+  .stile {
+    width: 180px;
+    height: 95px;
+    border-radius: 7px;
+    flex-shrink: 0;
+    overflow: hidden
+  }
+
+  .stile canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: brightness(.65) saturate(1.1)
+  }
+
+  .auth-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(5, 10, 25, .95) 0%, rgba(5, 10, 25, .7) 50%, rgba(5, 10, 25, .9) 100%)
+  }
+
+  .auth-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 700px;
+    padding: 32px 16px
+  }
+
+  .auth-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    animation: fadeD .6s ease both
+  }
+
+  .auth-logo-txt {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -1px
+  }
+
+  .zb {
+    color: #3b82f6
+  }
+
+  .auth-tag {
+    color: rgba(255, 255, 255, .35);
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    animation: fadeD .7s .1s ease both
+  }
+
+  .card {
+    background: rgba(14, 24, 44, .88);
+    border: 1px solid rgba(96, 165, 250, .15);
+    border-radius: 18px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 12px 50px rgba(0, 0, 0, .7), 0 0 0 1px rgba(96, 165, 250, .07);
+    animation: fadeU .6s .2s ease both;
+    position: relative;
+    overflow: hidden
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #1d4ed8, #60a5fa);
+    border-radius: 18px 18px 0 0
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+    margin-bottom: 22px
+  }
+
+  .atab {
+    flex: 1;
+    padding: 10px 0;
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, .35);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px
+  }
+
+  .atab.active {
+    color: #fff;
+    border-bottom-color: #3b82f6
+  }
+
+  .field {
+    margin-bottom: 15px
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    color: rgba(255, 255, 255, .4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px
+  }
+
+  .field input {
+    width: 100%;
+    padding: 11px 14px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    transition: .22s
+  }
+
+  .field input:focus {
+    border-color: #3b82f6;
+    background: rgba(59, 130, 246, .08);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, .12)
+  }
+
+  .field input::placeholder {
+    color: rgba(255, 255, 255, .2)
+  }
+
+  .btn-main {
+    width: 100%;
+    padding: 12px;
+    background: #1d4ed8;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+    margin-top: 2px;
+    letter-spacing: .3px
+  }
+
+  .btn-main:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(29, 78, 216, .4)
+  }
+
+  .btn-main:active {
+    transform: translateY(0);
+    background: #1d4ed8
+  }
+
+  .or-div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, .2);
+    font-size: 11px;
+    margin: 16px 0
+  }
+
+  .or-div::before,
+  .or-div::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, .08)
+  }
+
+  .socials {
+    display: flex;
+    gap: 8px
+  }
+
+  .sbtn {
+    flex: 1;
+    padding: 10px 6px;
+    background: rgba(255, 255, 255, .05);
+    border: 1px solid rgba(255, 255, 255, .1);
+    border-radius: 10px;
+    color: rgba(255, 255, 255, .7);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: .2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px
+  }
+
+  .sbtn:hover {
+    background: rgba(255, 255, 255, .1);
+    transform: translateY(-1px)
+  }
+
+  .sw-txt {
+    margin-top: 18px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, .3);
+    text-align: center
+  }
+
+  .sw-txt a {
+    color: #60a5fa;
+    cursor: pointer
+  }
+
+  .pill {
+    position: absolute;
+    border-radius: 50px;
+    padding: 6px 13px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid;
+    animation: bob 5s ease-in-out infinite;
+    white-space: nowrap
+  }
+
+  .p1 {
+    top: 55px;
+    left: 18px;
+    background: rgba(239, 68, 68, .1);
+    border-color: rgba(239, 68, 68, .25);
+    color: #fca5a5;
+    animation-delay: 0s
+  }
+
+  .p2 {
+    top: 72px;
+    right: 14px;
+    background: rgba(59, 130, 246, .1);
+    border-color: rgba(59, 130, 246, .25);
+    color: #93c5fd;
+    animation-delay: 1.8s
+  }
+
+  .p3 {
+    bottom: 28px;
+    left: 22px;
+    background: rgba(16, 185, 129, .1);
+    border-color: rgba(16, 185, 129, .25);
+    color: #6ee7b7;
+    animation-delay: 3.2s
+  }
+
+  .p4 {
+    bottom: 40px;
+    right: 18px;
+    background: rgba(245, 158, 11, .1);
+    border-color: rgba(245, 158, 11, .25);
+    color: #fcd34d;
+    animation-delay: .9s
+  }
+
+  /* ── LOADING ── */
+  .loading-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 700px;
+    background: #0f0f0f;
+    gap: 24px
+  }
+
+  .spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid rgba(59, 130, 246, .2);
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin .8s linear infinite
+  }
+
+  .loading-logo {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px
+  }
+
+  .loading-bar {
+    width: 200px;
+    height: 3px;
+    background: rgba(255, 255, 255, .08);
+    border-radius: 2px;
+    overflow: hidden
+  }
+
+  .loading-fill {
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 2px;
+    animation: loadFill 1.8s ease forwards
+  }
+
+  /* ── BROWSE ── */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(15, 15, 15, .95);
+    border-bottom: 1px solid rgba(255, 255, 255, .07);
+    position: sticky;
+    top: 0;
+    z-index: 10
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0
+  }
+
+  .nav-logo span {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.5px
+  }
+
+  .search-bar {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, .06);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 22px;
+    overflow: hidden;
+    max-width: 400px;
+    margin: 0 auto
+  }
+
+  .search-bar input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 13px;
+    padding: 7px 14px
+  }
+
+  .search-bar input::placeholder {
+    color: rgba(255, 255, 255, .3)
+  }
+
+  .search-bar button {
+    background: #222;
+    border: none;
+    padding: 7px 13px;
+    color: rgba(255, 255, 255, .6);
+    cursor: pointer;
+    font-size: 13px;
+    border-left: 1px solid rgba(255, 255, 255, .1)
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0
+  }
+
+  .nav-icon {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, .55);
+    font-size: 17px;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: .2s
+  }
+
+  .nav-icon:hover {
+    background: rgba(255, 255, 255, .1);
+    color: #fff
+  }
+
+  .avatar-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #1d4ed8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    color: #fff
+  }
+
+  .signout-btn {
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 8px;
+    color: rgba(255, 255, 255, .6);
+    font-size: 11px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: .2s
+  }
+
+  .signout-btn:hover {
+    background: rgba(239, 68, 68, .15);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, .3)
+  }
+
+  .chips {
+    display: flex;
+    gap: 7px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none
+  }
+
+  .chip {
+    background: rgba(255, 255, 255, .1);
+    border: none;
+    border-radius: 20px;
+    color: rgba(255, 255, 255, .75);
+    font-size: 12px;
+    padding: 5px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s;
+    flex-shrink: 0
+  }
+
+  .chip.active,
+  .chip:hover {
+    background: #fff;
+    color: #000
+  }
+
+  .hero-banner {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    overflow: hidden
+  }
+
+  .hero-grad {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(15, 15, 15, 1) 0%, rgba(15, 15, 15, .4) 55%, rgba(15, 15, 15, .05) 100%)
+  }
+
+  .hero-grad-b {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 100px;
+    background: linear-gradient(to top, #0f0f0f, transparent)
+  }
+
+  .hero-info {
+    position: absolute;
+    bottom: 32px;
+    left: 18px;
+    max-width: 270px
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: #e50914;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    margin-bottom: 7px
+  }
+
+  .hero-title {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    letter-spacing: -.5px
+  }
+
+  .hero-meta {
+    font-size: 11px;
+    color: rgba(255, 255, 255, .5);
+    margin-bottom: 12px
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 7px
+  }
+
+  .hbtn {
+    border: none;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: .2s
+  }
+
+  .hbtn-play {
+    background: #fff;
+    color: #000
+  }
+
+  .hbtn-play:hover {
+    background: #ddd
+  }
+
+  .hbtn-info {
+    background: rgba(255, 255, 255, .15);
+    color: #fff
+  }
+
+  .hbtn-info:hover {
+    background: rgba(255, 255, 255, .25)
+  }
+
+  .hero-dots {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    display: flex;
+    gap: 4px
+  }
+
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .3);
+    cursor: pointer;
+    transition: .3s
+  }
+
+  .dot.active {
+    background: #fff;
+    width: 16px;
+    border-radius: 2.5px
+  }
+
+  .section {
+    padding: 0 16px 22px
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px
+  }
+
+  .sec-title {
+    font-size: 14px;
+    font-weight: 700
+  }
+
+  .sec-see {
+    font-size: 11px;
+    color: #3b82f6;
+    cursor: pointer
+  }
+
+  .shelf {
+    display: flex;
+    gap: 9px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none
+  }
+
+  .shelf::-webkit-scrollbar {
+    display: none
+  }
+
+  .vcard {
+    flex-shrink: 0;
+    width: 155px;
+    cursor: pointer;
+    transition: transform .2s
+  }
+
+  .vcard:hover {
+    transform: scale(1.04)
+  }
+
+  .vcard-thumb {
+    width: 155px;
+    height: 87px;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative
+  }
+
+  .vcard-thumb canvas {
+    width: 100%;
+    height: 100%;
+    display: block
+  }
+
+  .vcard-dur {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(0, 0, 0, .85);
+    color: #fff;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 600
+  }
+
+  .vcard-info {
+    padding: 6px 0 0
+  }
+
+  .vcard-row {
+    display: flex;
+    gap: 7px
+  }
+
+  .vcard-av {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden
+  }
+
+  .vcard-av canvas {
+    display: block
+  }
+
+  .vcard-meta {
+    flex: 1;
+    min-width: 0
+  }
+
+  .vcard-t {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #fff;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical
+  }
+
+  .vcard-ch {
+    font-size: 10px;
+    color: rgba(255, 255, 255, .4);
+    margin-top: 1px
+  }
+
+  .vcard-views {
+    font-size: 10px;
+    color: rgba(255, 255, 255, .28)
+  }
+
+  .poster-shelf .vcard {
+    width: 105px
+  }
+
+  .poster-shelf .vcard-thumb {
+    width: 105px;
+    height: 150px;
+    border-radius: 9px
+  }
+
+  .poster-shelf .vcard-thumb canvas {
+    width: 105px;
+    height: 150px
+  }
+
+  .live-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    background: #e50914;
+    color: #fff;
+    font-size: 8px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    letter-spacing: .5px;
+    animation: livePulse 1.5s ease-in-out infinite
+  }
+
+  .bfoot {
+    padding: 18px 16px;
+    border-top: 1px solid rgba(255, 255, 255, .05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+  }
+
+  .bfoot a {
+    font-size: 10px;
+    color: rgba(255, 255, 255, .2);
+    cursor: pointer;
+    margin-right: 12px
+  }
+
+  .bfoot span {
+    font-size: 10px;
+    color: rgba(255, 255, 255, .12)
+  }
+
+  @keyframes scroll1 {
+    from {
+      transform: translateX(0)
+    }
+
+    to {
+      transform: translateX(-50%)
+    }
+  }
+
+  @keyframes bob {
+
+    0%,
+    100% {
+      transform: translateY(0)
+    }
+
+    50% {
+      transform: translateY(-9px)
+    }
+  }
+
+  @keyframes fadeD {
+    from {
+      opacity: 0;
+      transform: translateY(-14px)
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0)
+    }
+  }
+
+  @keyframes fadeU {
+    from {
+      opacity: 0;
+      transform: translateY(18px)
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0)
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg)
+    }
+  }
+
+  @keyframes loadFill {
+    0% {
+      width: 0
+    }
+
+    60% {
+      width: 70%
+    }
+
+    100% {
+      width: 100%
+    }
+  }
+
+  @keyframes livePulse {
+
+    0%,
+    100% {
+      opacity: 1
+    }
+
+    50% {
+      opacity: .4
+    }
+  }
+</style>
+
+<div class="app" id="app">
+
+  <!-- ═══ AUTH SCREEN ═══ -->
+  <div class="screen active" id="authScreen">
+    <div class="auth-page">
+      <div class="hero-strips">
+        <div class="strip" id="as1"></div>
+        <div class="strip strip2" id="as2"></div>
+        <div class="strip strip3" id="as3"></div>
+      </div>
+      <div class="auth-overlay"></div>
+      <div class="pill p1">LIVE NOW</div>
+      <div class="pill p2">4K HDR</div>
+      <div class="pill p3">50M+ creators</div>
+      <div class="pill p4">Trending</div>
+      <div class="auth-inner">
+        <div class="auth-logo">
+          <svg width="38" height="38" viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg">
+            <line x1="80" y1="100" x2="600" y2="178" stroke="#1E3A8A" stroke-width="5" stroke-linecap="round" />
+            <line x1="80" y1="96" x2="600" y2="174" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"
+              stroke-dasharray="8 7" />
+            <circle cx="80" cy="100" r="8" fill="#1E3A8A" />
+            <circle cx="600" cy="178" r="8" fill="#1E3A8A" />
+            <rect x="322" y="112" width="36" height="7" rx="3.5" fill="#1E3A8A" />
+            <line x1="340" y1="119" x2="340" y2="138" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round" />
+            <path d="M340,139 Q374,139 374,172 Q374,205 340,205 Q306,205 306,172 Q306,139 340,139 Z" fill="#1D4ED8" />
+            <line x1="340" y1="144" x2="340" y2="200" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+            <polygon points="333,160 333,184 356,172" fill="white" />
+          </svg>
+          <span class="auth-logo-txt">zip<span class="zb">line</span></span>
+        </div>
+        <p class="auth-tag">Stream at speed</p>
+        <div class="card">
+          <div class="tabs">
+            <button class="atab active" onclick="authTab('in')">Sign in</button>
+            <button class="atab" onclick="authTab('up')">Create account</button>
+          </div>
+          <div id="panelIn">
+            <div class="field"><label>Email or username</label><input type="email" id="emailIn"
+                placeholder="you@example.com" /></div>
+            <div class="field"><label>Password</label><input type="password" id="passIn" placeholder="••••••••" /></div>
+            <button class="btn-main" onclick="doSignIn()">Sign in</button>
+            <div class="or-div">or</div>
+            <div class="socials">
+              <button class="sbtn" onclick="doSignIn()"><svg width="13" height="13" viewBox="0 0 24 24">
+                  <path
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    fill="#4285F4" />
+                  <path
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    fill="#34A853" />
+                  <path
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                    fill="#FBBC05" />
+                  <path
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                    fill="#EA4335" />
+                </svg>Google</button>
+              <button class="sbtn" onclick="doSignIn()"><svg width="13" height="13" viewBox="0 0 24 24" fill="white">
+                  <path
+                    d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+                </svg>GitHub</button>
+              <button class="sbtn" onclick="doSignIn()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.39-1.32 2.76-2.54 3.99zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"
+                    fill="white" />
+                </svg>Apple</button>
+            </div>
+            <p class="sw-txt">New to Zipline? <a onclick="authTab('up')">Join free</a>
+            <br/>
+              <centre>
+              Copyright 2026
+              <br/>
+              SSEMMANDA ISAAC
+            </p>
+            </centre>
+          </div>
+          <div id="panelUp" style="display:none">
+            <div class="field"><label>Full name</label><input type="text" placeholder="Your name" /></div>
+            <div class="field"><label>Email</label><input type="email" placeholder="you@example.com" /></div>
+            <div class="field"><label>Password</label><input type="password" placeholder="Min. 8 characters" /></div>
+            <button class="btn-main" onclick="doSignIn()">Create free account</button>
+            <div class="or-div">or</div>
+            <div class="socials">
+              <button class="sbtn" onclick="doSignIn()"><svg width="13" height="13" viewBox="0 0 24 24">
+                  <path
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    fill="#4285F4" />
+                  <path
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    fill="#34A853" />
+                  <path
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
+                    fill="#FBBC05" />
+                  <path
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                    fill="#EA4335" />
+                </svg>Google</button>
+              <button class="sbtn" onclick="doSignIn()"><svg width="13" height="13" viewBox="0 0 24 24" fill="white">
+                  <path
+                    d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
+                </svg>GitHub</button>
+              <button class="sbtn" onclick="doSignIn()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.7 9.05 7.4c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.39-1.32 2.76-2.54 3.99zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"
+                    fill="white" />
+                </svg>Apple</button>
+            </div>
+            <p class="sw-txt" style="margin-top:14px">Already a member? <a onclick="authTab('in')">Sign in</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LOADING SCREEN ═══ -->
+  <div class="screen" id="loadScreen">
+    <div class="loading-screen">
+      <svg width="52" height="52" viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg">
+        <line x1="80" y1="100" x2="600" y2="178" stroke="#1E3A8A" stroke-width="5" stroke-linecap="round" />
+        <line x1="80" y1="96" x2="600" y2="174" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"
+          stroke-dasharray="8 7" />
+        <circle cx="80" cy="100" r="8" fill="#1E3A8A" />
+        <circle cx="600" cy="178" r="8" fill="#1E3A8A" />
+        <rect x="322" y="112" width="36" height="7" rx="3.5" fill="#1E3A8A" />
+        <line x1="340" y1="119" x2="340" y2="138" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round" />
+        <path d="M340,139 Q374,139 374,172 Q374,205 340,205 Q306,205 306,172 Q306,139 340,139 Z" fill="#1D4ED8" />
+        <line x1="340" y1="144" x2="340" y2="200" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+        <polygon points="333,160 333,184 356,172" fill="white" />
+      </svg>
+      <div class="loading-logo">zip<span class="zb">line</span></div>
+      <div class="loading-bar">
+        <div class="loading-fill" id="loadFill"></div>
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,.3);letter-spacing:2px">LOADING YOUR FEED…</div>
+    </div>
+  </div>
+
+  <!-- ═══ BROWSE SCREEN ═══ -->
+  <div class="screen" id="browseScreen">
+    <nav class="nav">
+      <div class="nav-logo">
+        <svg width="26" height="26" viewBox="0 0 680 400" xmlns="http://www.w3.org/2000/svg">
+          <line x1="80" y1="100" x2="600" y2="178" stroke="#1E3A8A" stroke-width="5" stroke-linecap="round" />
+          <line x1="80" y1="96" x2="600" y2="174" stroke="#60A5FA" stroke-width="1.5" stroke-linecap="round"
+            stroke-dasharray="8 7" />
+          <circle cx="80" cy="100" r="8" fill="#1E3A8A" />
+          <circle cx="600" cy="178" r="8" fill="#1E3A8A" />
+          <rect x="322" y="112" width="36" height="7" rx="3.5" fill="#1E3A8A" />
+          <line x1="340" y1="119" x2="340" y2="138" stroke="#1E3A8A" stroke-width="3" stroke-linecap="round" />
+          <path d="M340,139 Q374,139 374,172 Q374,205 340,205 Q306,205 306,172 Q306,139 340,139 Z" fill="#1D4ED8" />
+          <line x1="340" y1="144" x2="340" y2="200" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" />
+          <polygon points="333,160 333,184 356,172" fill="white" />
+        </svg>
+        <span>zip<span class="zb">line</span></span>
+      </div>
+      <div class="search-bar">
+        <input type="text" placeholder="Search videos, movies, channels..." />
+        <button><i class="ti ti-search" aria-hidden="true"></i></button>
+      </div>
+      <div class="nav-right">
+        <button class="nav-icon" aria-label="Upload"><i class="ti ti-upload" aria-hidden="true"></i></button>
+        <button class="nav-icon" aria-label="Notifications"><i class="ti ti-bell" aria-hidden="true"></i></button>
+        <div class="avatar-btn" id="userAvatar">ZP</div>
+        <button class="signout-btn" onclick="doSignOut()">Sign out</button>
+      </div>
+    </nav>
+
+    <div class="chips">
+      <button class="chip active">All</button>
+      <button class="chip">Trending</button>
+      <button class="chip">Movies</button>
+      <button class="chip">Series</button>
+      <button class="chip">Live</button>
+      <button class="chip">Gaming</button>
+      <button class="chip">Music</button>
+      <button class="chip">Tech</button>
+      <button class="chip">Sports</button>
+      <button class="chip">Comedy</button>
+      <button class="chip">Docs</button>
+    </div>
+
+    <div class="hero-banner">
+      <canvas id="heroCv" width="680" height="300" style="width:100%;height:300px;display:block"></canvas>
+      <div class="hero-grad"></div>
+      <div class="hero-grad-b"></div>
+      <div class="hero-info">
+        <span class="hero-badge">ZIPLINE ORIGINAL</span>
+        <div class="hero-title" id="heroTitle">Shadow Realm</div>
+        <div class="hero-meta" id="heroMeta">2025 · Action · Thriller · 2h 18m</div>
+        <div class="hero-btns">
+          <button class="hbtn hbtn-play"><i class="ti ti-player-play" aria-hidden="true"></i> Play</button>
+          <button class="hbtn hbtn-info"><i class="ti ti-info-circle" aria-hidden="true"></i> More info</button>
+        </div>
+      </div>
+      <div class="hero-dots" id="heroDots"></div>
+    </div>
+
+    <div style="height:14px"></div>
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Trending now</span><a class="sec-see">See all</a></div>
+      <div class="shelf" id="shelfTrending"></div>
+    </div>
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Zipline Originals</span><a class="sec-see">See all</a></div>
+      <div class="shelf poster-shelf" id="shelfOriginals"></div>
+    </div>
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Live right now</span><a class="sec-see">See all</a></div>
+      <div class="shelf" id="shelfLive"></div>
+    </div>
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Top series</span><a class="sec-see">See all</a></div>
+      <div class="shelf poster-shelf" id="shelfSeries"></div>
+    </div>
+    <div class="section">
+      <div class="sec-head"><span class="sec-title">Continue watching</span><a class="sec-see">See all</a></div>
+      <div class="shelf" id="shelfContinue"></div>
+    </div>
+    <div class="bfoot">
+      <div><a>About</a><a>Privacy</a><a>Terms</a><a>Help</a></div><span>© 2026 Zipline Inc.</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const PI2 = Math.PI * 2;
+  function hsl(h, s, l) { return `hsl(${h},${s}%,${l}%)` }
+
+  const palettes = [
+    [[15, 80, 20], [30, 90, 35]], [[220, 80, 15], [200, 90, 25]], [[35, 70, 18], [50, 80, 28]],
+    [[350, 80, 15], [10, 85, 25]], [[270, 70, 15], [250, 80, 25]], [[300, 60, 15], [320, 70, 25]],
+    [[160, 70, 15], [140, 80, 25]], [[200, 50, 18], [220, 60, 28]], [[180, 60, 15], [160, 70, 25]],
+  ];
+
+  function drawScene(cv, w, h, pal, label, portrait) {
+    const ctx = cv.getContext('2d');
+    const [c1, c2] = pal;
+    ctx.fillStyle = hsl(...c1); ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = hsl(...c2);
+    ctx.beginPath(); ctx.ellipse(w * .72, h * .5, w * .55, h * .65, .3, 0, PI2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(w * .25, h * .7, w * .3, h * .4, 0, 0, PI2); ctx.fill();
+    if (portrait && label) {
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(0, h * .55, w, h * .45);
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.textAlign = 'center'; ctx.font = `bold ${Math.max(9, Math.floor(w * .11))}px system-ui`;
+      const words = label.split(' ');
+      words.forEach((word, i) => ctx.fillText(word, w / 2, h * .72 + (i - (words.length - 1) / 2) * w * .14));
+    } else if (label) {
+      ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.font = `bold ${Math.floor(w * .2)}px system-ui`;
+      ctx.textAlign = 'left'; ctx.fillText(label.split(' ')[0], 6, h * .7);
+    }
+  }
+
+  function drawAvatar(cv, pal) {
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, 26, 26);
+    ctx.fillStyle = hsl(...pal[0]); ctx.beginPath(); ctx.arc(13, 13, 13, 0, PI2); ctx.fill();
+    ctx.fillStyle = hsl(...pal[1]); ctx.beginPath(); ctx.arc(13, 13, 7, 0, PI2); ctx.fill();
+  }
+
+  function makeCard(d, portrait) {
+    const W = portrait ? 105 : 155, H = portrait ? 150 : 87;
+    const card = document.createElement('div'); card.className = 'vcard';
+    const thumb = document.createElement('div'); thumb.className = 'vcard-thumb';
+    if (portrait) { thumb.style.width = W + 'px'; thumb.style.height = H + 'px'; }
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    drawScene(cv, W, H, d.pal, d.title, portrait);
+    thumb.appendChild(cv);
+    if (d.live) { const lb = document.createElement('div'); lb.className = 'live-badge'; lb.textContent = '● LIVE'; thumb.appendChild(lb); }
+    else if (d.dur) { const dur = document.createElement('div'); dur.className = 'vcard-dur'; dur.textContent = d.dur; thumb.appendChild(dur); }
+    if (d.prog != null) {
+      const bg = document.createElement('div'); bg.style.cssText = 'position:absolute;bottom:0;left:0;height:3px;background:rgba(255,255,255,.2);width:100%';
+      const bar = document.createElement('div'); bar.style.cssText = `position:absolute;bottom:0;left:0;height:3px;background:#3b82f6;width:${d.prog}%;border-radius:0 2px 2px 0`;
+      thumb.appendChild(bg); thumb.appendChild(bar);
+    }
+    const info = document.createElement('div'); info.className = 'vcard-info';
+    if (portrait) {
+      info.innerHTML = `<div class="vcard-t" style="font-size:11px">${d.title}</div><div class="vcard-views">${d.sub || ''}</div>`;
+    } else {
+      const row = document.createElement('div'); row.className = 'vcard-row';
+      const avc = document.createElement('div'); avc.className = 'vcard-av';
+      const avcv = document.createElement('canvas'); avcv.width = 26; avcv.height = 26;
+      drawAvatar(avcv, d.pal); avc.appendChild(avcv);
+      const meta = document.createElement('div'); meta.className = 'vcard-meta';
+      meta.innerHTML = `<div class="vcard-t">${d.title}</div><div class="vcard-ch">${d.ch}</div><div class="vcard-views">${d.sub}</div>`;
+      row.appendChild(avc); row.appendChild(meta); info.appendChild(row);
+    }
+    card.appendChild(thumb); card.appendChild(info); return card;
+  }
+
+  const trending = [
+    { title: 'Shadow Realm', ch: 'ZipOriginals', sub: '4.2M views · 2d ago', dur: '2:18:44', pal: palettes[0] },
+    { title: 'Neon Cascade', ch: 'ZipStudios', sub: '3.1M views · 5d ago', dur: '1:54:12', pal: palettes[1] },
+    { title: 'The Last Protocol', ch: 'TechStream', sub: '2.8M views · 1w ago', dur: '45:22', pal: palettes[2] },
+    { title: 'Desert Storm FC', ch: 'SportZip', sub: '1.9M views · 3d ago', dur: '1:32:00', pal: palettes[3] },
+    { title: 'Code Breach', ch: 'DevChannel', sub: '890K views · 2w ago', dur: '38:10', pal: palettes[4] },
+    { title: 'Midnight Choir', ch: 'MusicHouse', sub: '5.6M views · 1d ago', dur: '3:45', pal: palettes[5] },
+    { title: 'Arctic Wolves', ch: 'NatureZip', sub: '2.2M views · 4d ago', dur: '52:18', pal: palettes[6] },
+  ];
+  const originals = [
+    { title: 'Shadow Realm', sub: 'Action · 2025', pal: palettes[0] },
+    { title: 'Neon Cascade', sub: 'Sci-Fi · 2025', pal: palettes[1] },
+    { title: 'The Divide', sub: 'Drama · 2025', pal: palettes[6] },
+    { title: 'Crimson Tide', sub: 'Thriller · 2025', pal: palettes[3] },
+    { title: 'Lost Frequency', sub: 'Mystery · 2024', pal: palettes[4] },
+    { title: 'Savanna Code', sub: 'Mystery · 2024', pal: palettes[2] },
+  ];
+  const live = [
+    { title: 'Formula Z Grand Prix LIVE', ch: 'SportZip', sub: '188K watching', live: true, pal: palettes[3] },
+    { title: 'Midnight Gaming Marathon', ch: 'GameStream', sub: '42K watching', live: true, pal: palettes[4] },
+    { title: 'World Music Awards 2026', ch: 'MusicHouse', sub: '310K watching', live: true, pal: palettes[5] },
+    { title: 'The Tech Summit Live', ch: 'TechStream', sub: '29K watching', live: true, pal: palettes[1] },
+  ];
+  const series = [
+    { title: 'The Divide', sub: 'Drama · S2', pal: palettes[6] },
+    { title: 'Lost Frequency', sub: 'Mystery · S1', pal: palettes[4] },
+    { title: 'Midnight Protocol', sub: 'Thriller · S3', pal: palettes[0] },
+    { title: 'Orbit Station 7', sub: 'Sci-Fi · S1', pal: palettes[1] },
+    { title: 'Glass Canyon', sub: 'Western · S2', pal: palettes[2] },
+  ];
+  const cont = [
+    { title: 'Neon Cascade Ep 5', ch: 'ZipStudios', sub: '74% watched', dur: '38:20', prog: 74, pal: palettes[1] },
+    { title: 'Code Breach S2 Ep3', ch: 'DevChannel', sub: '12% watched', dur: '44:10', prog: 12, pal: palettes[4] },
+    { title: 'Midnight Choir MV', ch: 'MusicHouse', sub: '91% watched', dur: '3:45', prog: 91, pal: palettes[5] },
+    { title: 'Desert Storm FC', ch: 'SportZip', sub: '55% watched', dur: '58:00', prog: 55, pal: palettes[3] },
+  ];
+
+  const heroShows = [
+    { title: 'Shadow Realm', meta: '2025 · Action · Thriller · 2h 18m', pal: palettes[0] },
+    { title: 'Neon Cascade', meta: '2025 · Sci-Fi · Drama · 1h 54m', pal: palettes[1] },
+    { title: 'Crimson Tide Rising', meta: '2025 · Thriller · 1h 48m', pal: palettes[3] },
+    { title: 'Lost Frequency', meta: '2024 · Mystery · 2h 2m', pal: palettes[4] },
+  ];
+
+  function buildBrowse() {
+    trending.forEach(d => document.getElementById('shelfTrending').appendChild(makeCard(d, false)));
+    originals.forEach(d => document.getElementById('shelfOriginals').appendChild(makeCard(d, true)));
+    live.forEach(d => document.getElementById('shelfLive').appendChild(makeCard(d, false)));
+    series.forEach(d => document.getElementById('shelfSeries').appendChild(makeCard(d, true)));
+    cont.forEach(d => document.getElementById('shelfContinue').appendChild(makeCard(d, false)));
+
+    const heroCv = document.getElementById('heroCv');
+    const dotsEl = document.getElementById('heroDots');
+    let heroIdx = 0;
+    heroShows.forEach((_, i) => {
+      const d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.onclick = () => setHero(i); dotsEl.appendChild(d);
+    });
+    function setHero(i) {
+      heroIdx = i; const s = heroShows[i];
+      drawScene(heroCv, 680, 300, [s.pal[0].concat([30]), s.pal[1]], s.title, false);
+      document.getElementById('heroTitle').textContent = s.title;
+      document.getElementById('heroMeta').textContent = s.meta;
+      dotsEl.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('active', j === i));
+    }
+    setHero(0);
+    setInterval(() => setHero((heroIdx + 1) % heroShows.length), 4000);
+
+    document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+      this.classList.add('active');
+    }));
+  }
+
+  function buildAuthStrips() {
+    [['as1', 0], ['as2', 8], ['as3', 16]].forEach(([id, off]) => {
+      const el = document.getElementById(id);
+      for (let i = 0; i < 16; i++) {
+        const div = document.createElement('div'); div.className = 'stile';
+        const cv = document.createElement('canvas'); cv.width = 180; cv.height = 95;
+        drawScene(cv, 180, 95, palettes[(i + off) % palettes.length], null, false);
+        div.appendChild(cv); el.appendChild(div);
+        const div2 = div.cloneNode(true); el.appendChild(div2);
+      }
+    });
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => { s.style.opacity = '0'; });
+    setTimeout(() => {
+      document.querySelectorAll('.screen').forEach(s => { s.style.display = 'none'; s.classList.remove('active'); });
+      const sc = document.getElementById(id);
+      sc.style.display = 'block';
+      sc.classList.add('active');
+      setTimeout(() => { sc.style.opacity = '1'; }, 30);
+    }, 400);
+  }
+
+  function doSignIn() {
+    showScreen('loadScreen');
+    setTimeout(() => {
+      buildBrowse();
+      showScreen('browseScreen');
+      const email = document.getElementById('emailIn') || { value: '' };
+      const initial = (email.value || 'Z').charAt(0).toUpperCase();
+      document.getElementById('userAvatar').textContent = initial || 'ZP';
+    }, 2000);
+  }
+
+  function doSignOut() {
+    showScreen('authScreen');
+  }
+
+  function authTab(tab) {
+    document.querySelectorAll('.atab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'in') || (i === 1 && tab === 'up')));
+    document.getElementById('panelIn').style.display = tab === 'in' ? 'block' : 'none';
+    document.getElementById('panelUp').style.display = tab === 'up' ? 'block' : 'none';
+  }
+
+  buildAuthStrips();
+</script>
